@@ -2,9 +2,29 @@
 <gresources>
   <gresource prefix="/io/elementary/quick-settings">
     <file compressed="true">Indicator.css</file>
+    <!-- Official elementary OS 24x24 Panel Indicators -->
+    <file alias="24x24/status/indicator-bluetooth-active-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/indicator-bluetooth-active-symbolic.svg</file>
+    <file alias="scalable/status/indicator-bluetooth-active-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/indicator-bluetooth-active-symbolic.svg</file>
+    <file alias="24x24/status/indicator-bluetooth-disabled-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/indicator-bluetooth-disabled-symbolic.svg</file>
+    <file alias="scalable/status/indicator-bluetooth-disabled-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/indicator-bluetooth-disabled-symbolic.svg</file>
+    <file alias="24x24/status/indicator-bluetooth-paired-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/indicator-bluetooth-paired-symbolic.svg</file>
+    <file alias="scalable/status/indicator-bluetooth-paired-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/indicator-bluetooth-paired-symbolic.svg</file>
+    <file alias="24x24/status/bluetooth-active-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/indicator-bluetooth-active-symbolic.svg</file>
+    <file alias="scalable/status/bluetooth-active-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/indicator-bluetooth-active-symbolic.svg</file>
+    <file alias="24x24/status/bluetooth-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/indicator-bluetooth-active-symbolic.svg</file>
+    <file alias="scalable/status/bluetooth-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/indicator-bluetooth-active-symbolic.svg</file>
+    <file alias="24x24/status/bluetooth-disabled-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/indicator-bluetooth-disabled-symbolic.svg</file>
+    <file alias="scalable/status/bluetooth-disabled-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/indicator-bluetooth-disabled-symbolic.svg</file>
+    <file alias="24x24/status/panel-network-wireless-signal-excellent-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/panel-network-wireless-signal-excellent-symbolic.svg</file>
+    <file alias="scalable/status/panel-network-wireless-signal-excellent-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/panel-network-wireless-signal-excellent-symbolic.svg</file>
+    <file alias="24x24/status/network-wireless-signal-excellent-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/panel-network-wireless-signal-excellent-symbolic.svg</file>
+    <file alias="scalable/status/network-wireless-signal-excellent-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/panel-network-wireless-signal-excellent-symbolic.svg</file>
+    <file alias="24x24/status/panel-network-wireless-offline-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/panel-network-wireless-offline-symbolic.svg</file>
+    <file alias="scalable/status/panel-network-wireless-offline-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/panel-network-wireless-offline-symbolic.svg</file>
+    <file alias="24x24/status/network-wireless-offline-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/panel-network-wireless-offline-symbolic.svg</file>
+    <file alias="scalable/status/network-wireless-offline-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/panel-network-wireless-offline-symbolic.svg</file>
   </gresource>
-</gresources>
-<gresources>
+
   <gresource prefix="/org/elementary/wingpanel/icons">
     <file alias="scalable/status/dark-mode-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/dark-mode.svg</file>
     <file alias="scalable/status/system-suspend-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/system-suspend.svg</file>
@@ -13,5 +33,127 @@
     <file alias="scalable/status/quick-settings-rotation-arrow-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/rotation-arrow.svg</file>
     <file alias="scalable/status/quick-settings-rotation-allowed-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/rotation-allowed.svg</file>
     <file alias="scalable/status/quick-settings-rotation-locked-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/rotation-locked.svg</file>
+    <file alias="scalable/categories/power-mode-balanced-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/power-mode-balanced-symbolic.svg</file>
+    <file alias="scalable/categories/power-mode-performance-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/power-mode-performance-symbolic.svg</file>
+    <file alias="scalable/categories/power-mode-powersaver-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/power-mode-powersaver-symbolic.svg</file>
+    <file alias="24x24/status/battery-0-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-0.svg</file>
+    <file alias="scalable/status/battery-0-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-0.svg</file>
+    <file alias="24x24/status/battery-0-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-0-charging.svg</file>
+    <file alias="scalable/status/battery-0-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-0-charging.svg</file>
+    <file alias="24x24/status/battery-10-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-10.svg</file>
+    <file alias="scalable/status/battery-10-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-10.svg</file>
+    <file alias="24x24/status/battery-10-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-10-charging.svg</file>
+    <file alias="scalable/status/battery-10-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-10-charging.svg</file>
+    <file alias="24x24/status/battery-20-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-20.svg</file>
+    <file alias="scalable/status/battery-20-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-20.svg</file>
+    <file alias="24x24/status/battery-20-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-20-charging.svg</file>
+    <file alias="scalable/status/battery-20-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-20-charging.svg</file>
+    <file alias="24x24/status/battery-25-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-25.svg</file>
+    <file alias="scalable/status/battery-25-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-25.svg</file>
+    <file alias="24x24/status/battery-25-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-25-charging.svg</file>
+    <file alias="scalable/status/battery-25-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-25-charging.svg</file>
+    <file alias="24x24/status/battery-30-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-30.svg</file>
+    <file alias="scalable/status/battery-30-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-30.svg</file>
+    <file alias="24x24/status/battery-30-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-30-charging.svg</file>
+    <file alias="scalable/status/battery-30-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-30-charging.svg</file>
+    <file alias="24x24/status/battery-35-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-35.svg</file>
+    <file alias="scalable/status/battery-35-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-35.svg</file>
+    <file alias="24x24/status/battery-35-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-35-charging.svg</file>
+    <file alias="scalable/status/battery-35-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-35-charging.svg</file>
+    <file alias="24x24/status/battery-40-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-40.svg</file>
+    <file alias="scalable/status/battery-40-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-40.svg</file>
+    <file alias="24x24/status/battery-40-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-40-charging.svg</file>
+    <file alias="scalable/status/battery-40-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-40-charging.svg</file>
+    <file alias="24x24/status/battery-45-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-45.svg</file>
+    <file alias="scalable/status/battery-45-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-45.svg</file>
+    <file alias="24x24/status/battery-45-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-45-charging.svg</file>
+    <file alias="scalable/status/battery-45-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-45-charging.svg</file>
+    <file alias="24x24/status/battery-50-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-50.svg</file>
+    <file alias="scalable/status/battery-50-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-50.svg</file>
+    <file alias="24x24/status/battery-50-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-50-charging.svg</file>
+    <file alias="scalable/status/battery-50-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-50-charging.svg</file>
+    <file alias="24x24/status/battery-55-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-55.svg</file>
+    <file alias="scalable/status/battery-55-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-55.svg</file>
+    <file alias="24x24/status/battery-55-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-55-charging.svg</file>
+    <file alias="scalable/status/battery-55-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-55-charging.svg</file>
+    <file alias="24x24/status/battery-60-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-60.svg</file>
+    <file alias="scalable/status/battery-60-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-60.svg</file>
+    <file alias="24x24/status/battery-60-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-60-charging.svg</file>
+    <file alias="scalable/status/battery-60-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-60-charging.svg</file>
+    <file alias="24x24/status/battery-65-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-65.svg</file>
+    <file alias="scalable/status/battery-65-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-65.svg</file>
+    <file alias="24x24/status/battery-65-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-65-charging.svg</file>
+    <file alias="scalable/status/battery-65-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-65-charging.svg</file>
+    <file alias="24x24/status/battery-70-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-70.svg</file>
+    <file alias="scalable/status/battery-70-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-70.svg</file>
+    <file alias="24x24/status/battery-70-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-70-charging.svg</file>
+    <file alias="scalable/status/battery-70-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-70-charging.svg</file>
+    <file alias="24x24/status/battery-75-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-75.svg</file>
+    <file alias="scalable/status/battery-75-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-75.svg</file>
+    <file alias="24x24/status/battery-75-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-75-charging.svg</file>
+    <file alias="scalable/status/battery-75-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-75-charging.svg</file>
+    <file alias="24x24/status/battery-80-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-80.svg</file>
+    <file alias="scalable/status/battery-80-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-80.svg</file>
+    <file alias="24x24/status/battery-80-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-80-charging.svg</file>
+    <file alias="scalable/status/battery-80-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-80-charging.svg</file>
+    <file alias="24x24/status/battery-85-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-85.svg</file>
+    <file alias="scalable/status/battery-85-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-85.svg</file>
+    <file alias="24x24/status/battery-85-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-85-charging.svg</file>
+    <file alias="scalable/status/battery-85-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-85-charging.svg</file>
+    <file alias="24x24/status/battery-90-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-90.svg</file>
+    <file alias="scalable/status/battery-90-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-90.svg</file>
+    <file alias="24x24/status/battery-90-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-90-charging.svg</file>
+    <file alias="scalable/status/battery-90-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-90-charging.svg</file>
+    <file alias="24x24/status/battery-95-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-95.svg</file>
+    <file alias="scalable/status/battery-95-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-95.svg</file>
+    <file alias="24x24/status/battery-95-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-95-charging.svg</file>
+    <file alias="scalable/status/battery-95-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-95-charging.svg</file>
+    <file alias="24x24/status/battery-100-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-100.svg</file>
+    <file alias="scalable/status/battery-100-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-100.svg</file>
+    <file alias="24x24/status/battery-100-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-100-charging.svg</file>
+    <file alias="scalable/status/battery-100-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-100-charging.svg</file>
+    <file alias="24x24/status/battery-full-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-100.svg</file>
+    <file alias="scalable/status/battery-full-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-100.svg</file>
+    <file alias="24x24/status/battery-full-charged-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-100.svg</file>
+    <file alias="scalable/status/battery-full-charged-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-100.svg</file>
+    <file alias="24x24/status/battery-full-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-100.svg</file>
+    <file alias="scalable/status/battery-full-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-100.svg</file>
+    <file alias="24x24/status/battery-good-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-80.svg</file>
+    <file alias="scalable/status/battery-good-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-80.svg</file>
+    <file alias="24x24/status/battery-good-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-80-charging.svg</file>
+    <file alias="scalable/status/battery-good-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-80-charging.svg</file>
+    <file alias="24x24/status/battery-low-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-40.svg</file>
+    <file alias="scalable/status/battery-low-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-40.svg</file>
+    <file alias="24x24/status/battery-low-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-40-charging.svg</file>
+    <file alias="scalable/status/battery-low-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-40-charging.svg</file>
+    <file alias="24x24/status/battery-caution-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-20.svg</file>
+    <file alias="scalable/status/battery-caution-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-20.svg</file>
+    <file alias="24x24/status/battery-caution-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-20-charging.svg</file>
+    <file alias="scalable/status/battery-caution-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-20-charging.svg</file>
+    <file alias="24x24/status/battery-empty-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-0.svg</file>
+    <file alias="scalable/status/battery-empty-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-0.svg</file>
+    <file alias="24x24/status/battery-empty-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-0-charging.svg</file>
+    <file alias="scalable/status/battery-empty-charging-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/battery-0-charging.svg</file>
+    <!-- Official elementary OS 24x24 Panel Indicators -->
+    <file alias="24x24/status/indicator-bluetooth-active-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/indicator-bluetooth-active-symbolic.svg</file>
+    <file alias="scalable/status/indicator-bluetooth-active-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/indicator-bluetooth-active-symbolic.svg</file>
+    <file alias="24x24/status/indicator-bluetooth-disabled-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/indicator-bluetooth-disabled-symbolic.svg</file>
+    <file alias="scalable/status/indicator-bluetooth-disabled-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/indicator-bluetooth-disabled-symbolic.svg</file>
+    <file alias="24x24/status/indicator-bluetooth-paired-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/indicator-bluetooth-paired-symbolic.svg</file>
+    <file alias="scalable/status/indicator-bluetooth-paired-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/indicator-bluetooth-paired-symbolic.svg</file>
+    <file alias="24x24/status/bluetooth-active-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/indicator-bluetooth-active-symbolic.svg</file>
+    <file alias="scalable/status/bluetooth-active-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/indicator-bluetooth-active-symbolic.svg</file>
+    <file alias="24x24/status/bluetooth-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/indicator-bluetooth-active-symbolic.svg</file>
+    <file alias="scalable/status/bluetooth-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/indicator-bluetooth-active-symbolic.svg</file>
+    <file alias="24x24/status/bluetooth-disabled-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/indicator-bluetooth-disabled-symbolic.svg</file>
+    <file alias="scalable/status/bluetooth-disabled-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/indicator-bluetooth-disabled-symbolic.svg</file>
+    <file alias="24x24/status/panel-network-wireless-signal-excellent-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/panel-network-wireless-signal-excellent-symbolic.svg</file>
+    <file alias="scalable/status/panel-network-wireless-signal-excellent-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/panel-network-wireless-signal-excellent-symbolic.svg</file>
+    <file alias="24x24/status/network-wireless-signal-excellent-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/panel-network-wireless-signal-excellent-symbolic.svg</file>
+    <file alias="scalable/status/network-wireless-signal-excellent-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/panel-network-wireless-signal-excellent-symbolic.svg</file>
+    <file alias="24x24/status/panel-network-wireless-offline-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/panel-network-wireless-offline-symbolic.svg</file>
+    <file alias="scalable/status/panel-network-wireless-offline-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/panel-network-wireless-offline-symbolic.svg</file>
+    <file alias="24x24/status/network-wireless-offline-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/panel-network-wireless-offline-symbolic.svg</file>
+    <file alias="scalable/status/network-wireless-offline-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/panel-network-wireless-offline-symbolic.svg</file>
   </gresource>
 </gresources>

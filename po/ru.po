@@ -153,3 +153,114 @@ msgstr "Заблокирован"
 #: src/Widgets/UserRow.vala:151
 msgid "Guest"
 msgstr "Гость"
+
+msgid "Connected"
+msgstr "Подключено"
+
+msgid "Disconnected"
+msgstr "Не подключено"
+
+msgid "Bluetooth is Off"
+msgstr "Bluetooth выключен"
+
+msgid "No paired devices"
+msgstr "Нет сопряжённых устройств"
+
+msgid "Bluetooth Settings…"
+msgstr "Параметры Bluetooth…"
+
+msgid "Off"
+msgstr "Выключено"
+
+msgid "Battery: %d%%"
+msgstr "Аккумулятор: %d%%"
+
+msgid "Middle-click to hide percentage"
+msgstr "Клик средней кнопкой мыши, чтобы скрыть процент"
+
+msgid "Middle-click to show percentage"
+msgstr "Клик средней кнопкой мыши, чтобы показать процент"
+
+msgid " (%d h %d min until full)"
+msgstr " (%d ч %d мин до полной зарядки)"
+
+msgid " (%d min until full)"
+msgstr " (%d мин до полной зарядки)"
+
+msgid " (%d h %d min remaining)"
+msgstr " (осталось %d ч %d мин)"
+
+msgid " (%d min remaining)"
+msgstr " (осталось %d мин)"
+
+msgid "Do Not Disturb"
+msgstr "Не беспокоить"
+
+msgid "Night Light"
+msgstr "Ночной свет"
+
+msgid "Power"
+msgstr "Питание"
+
+msgid "Keyboard"
+msgstr "Клавиатура"
+
+msgid "Wi-Fi Networks"
+msgstr "Сети Wi-Fi"
+
+msgid "Wi-Fi is Off"
+msgstr "Wi-Fi выключен"
+
+msgid "Searching for networks…"
+msgstr "Поиск сетей…"
+
+msgid "Connect to Hidden Network"
+msgstr "Подключение к скрытой сети"
+
+msgid "Network Name (SSID)"
+msgstr "Имя сети (SSID)"
+
+msgid "None (Open)"
+msgstr "Без защиты (открытая)"
+
+msgid "Password"
+msgstr "Пароль"
+
+msgid "Connect"
+msgstr "Подключиться"
+
+msgid "Connect to Hidden Network…"
+msgstr "Подключение к скрытой сети…"
+
+msgid "Network Settings…"
+msgstr "Параметры сети…"
+
+msgid "Enter a network name"
+msgstr "Введите имя сети"
+
+msgid "Password must be at least 8 characters"
+msgstr "Пароль короче 8 символов"
+
+msgid "Connecting…"
+msgstr "Подключение…"
+
+msgid "Connected!"
+msgstr "Подключено!"
+
+msgid "Connection failed"
+msgstr "Ошибка подключения"
+
+msgid "Mute"
+msgstr "Выключить звук"
+
+msgid "Unmute"
+msgstr "Включить звук"
+
+msgid "Speakers"
+msgstr "Динамики"
+
+msgid "Built-in Audio: Speakers"
+msgstr "Встроенное аудио: Динамики"
+
+msgid "%s (Headset)"
+msgstr "%s (Гарнитура)"

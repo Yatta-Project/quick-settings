@@ -25,6 +25,8 @@ public class QuickSettings.UserRow : Gtk.ListBoxRow {
     }
 
     construct {
+        has_tooltip = false;
+
         fullname_label = new Gtk.Label (fullname) {
             valign = Gtk.Align.END,
             halign = Gtk.Align.START
@@ -79,7 +81,7 @@ public class QuickSettings.UserRow : Gtk.ListBoxRow {
 
         if (user == UserManager.get_current_user ()) {
             var logout_button = new Gtk.Button.from_icon_name ("system-log-out-symbolic") {
-                tooltip_text = _("Log Out…"),
+                has_tooltip = false,
                 hexpand = true,
                 halign = END,
                 valign = CENTER
@@ -87,18 +89,6 @@ public class QuickSettings.UserRow : Gtk.ListBoxRow {
             logout_button.get_style_context ().add_class ("circular");
 
             grid.attach (logout_button, 2, 0, 2, 2);
-
-            var keybinding_settings = new Settings ("org.gnome.settings-daemon.plugins.media-keys");
-
-            logout_button.tooltip_markup = Granite.markup_accel_tooltip (
-                keybinding_settings.get_strv ("logout"), _("Log Out…")
-            );
-
-            keybinding_settings.changed["logout"].connect (() => {
-                logout_button.tooltip_markup = Granite.markup_accel_tooltip (
-                    keybinding_settings.get_strv ("logout"), _("Log Out…")
-                );
-            });
 
             logout_button.clicked.connect (() => {
                 logout ();

@@ -14,7 +14,7 @@ public class QuickSettings.TextScale : Gtk.Box {
 
     construct {
         zoom_out_button = new Gtk.Button.from_icon_name ("format-text-smaller-symbolic") {
-            tooltip_text = _("Decrease text size")
+            has_tooltip = false
         };
         zoom_out_button.get_style_context ().add_class ("circular");
 
@@ -28,7 +28,7 @@ public class QuickSettings.TextScale : Gtk.Box {
         zoom_scale.add_mark (1.5, BOTTOM, null);
 
         zoom_in_button = new Gtk.Button.from_icon_name ("format-text-larger-symbolic") {
-            tooltip_text = _("Increase text size")
+            has_tooltip = false
         };
         zoom_in_button.get_style_context ().add_class ("circular");
 

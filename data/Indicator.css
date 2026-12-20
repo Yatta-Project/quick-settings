@@ -4,11 +4,13 @@
  */
 
 quicksettings scalebox,
+quicksettings .scalebox,
 quicksettings .togglebox {
     padding: 0.666rem; /* 6px */
 }
 
-quicksettings scalebox scale {
+quicksettings scalebox scale,
+quicksettings .scalebox scale {
     margin: 0.666rem 0.666rem 0; /* 6px */
 }
 
@@ -16,28 +18,50 @@ quicksettings separator.horizontal {
     margin: 0.333rem 0; /* 3px */
 }
 
-quicksettings .image-button.toggle {
-    border-radius: 1em;
-}
-
+/* Base image button in Quick Settings */
 quicksettings .image-button {
     border: none;
     box-shadow: none;
     min-height: 2.1666rem; /* 26px */
-    min-width: 2.1666rem; /* 26px */
+    min-width: 2.1666rem;  /* 26px */
+    background: alpha(@theme_fg_color, 0.08);
+    color: @theme_fg_color;
+    transition: background-color 150ms ease-in-out, box-shadow 150ms ease-in-out;
 }
 
-quicksettings .image-button {
-    background: alpha(@text_color, 0.1);
+quicksettings .image-button:hover {
+    background: alpha(@theme_fg_color, 0.16);
+    color: @theme_fg_color;
 }
 
-quicksettings .image-button:checked {
-    background: @selected_bg_color;
-    color: @selected_fg_color;
+quicksettings .image-button.toggle {
+    border-radius: 1.2em;
+    min-height: 2.5rem;
+    min-width: 2.5rem;
+}
+
+/* Active / Checked State */
+quicksettings .image-button:checked,
+quicksettings .image-button.toggle:checked {
+    background: @accent_color;
+    color: @theme_selected_fg_color;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+quicksettings .image-button:checked:hover,
+quicksettings .image-button.toggle:checked:hover {
+    background: alpha(@accent_color, 0.9);
+    color: @theme_selected_fg_color;
+}
+
+quicksettings .image-button:checked image,
+quicksettings .image-button.toggle:checked image {
+    color: @theme_selected_fg_color;
 }
 
 quicksettings .image-button:disabled {
-    background: @insensitive_bg_color;
+    background-color: alpha(@theme_fg_color, 0.04);
+    color: alpha(@theme_fg_color, 0.4);
 }
 
 quicksettings .no-padding {
@@ -49,6 +73,7 @@ quicksettings .flat avatar {
     box-shadow: none;
 }
 
+/* Color Scheme rotation animation */
 quicksettings .color-scheme .toggle image {
     transition: all 600ms cubic-bezier(0.66, 3, 0.64, 1);
 }
@@ -57,6 +82,7 @@ quicksettings .color-scheme .toggle:checked image {
     -gtk-icon-transform: rotate(180deg);
 }
 
+/* Rotation lock animations */
 quicksettings .rotation .toggle image.arrow {
     animation: rotation-allow 600ms cubic-bezier(0.4, 0, 0.2, 1) 1;
     opacity: 1;
@@ -107,4 +133,268 @@ quicksettings .rotation .toggle:checked image.lock {
         -gtk-icon-transform: rotate(1turn);
         opacity: 1;
     }
+}
+
+/* Wingpanel Capsule */
+#keyboard\/entry .composited-indicator {
+    padding-right: 0px;
+}
+
+#quick-settings\/entry .composited-indicator,
+#quick-settings\/entry {
+    padding-left: 0px;
+    padding-right: 0px;
+}
+
+.control-center-capsule {
+    padding: 0;
+    margin: 0;
+}
+
+.control-center-capsule image {
+    margin: 0;
+}
+
+.control-center-capsule .battery-label {
+    font-size: 0.82em;
+    font-weight: 600;
+    margin-left: 2px;
+    margin-right: 0;
+}
+
+.control-center-capsule .battery-label.warning {
+    color: @warning_color;
+}
+
+.control-center-capsule .battery-label.error {
+    color: @error_color;
+}
+
+/* Popover Layout */
+quicksettings.quicksettings-box {
+    padding: 10px 12px;
+    min-width: 320px;
+}
+
+.quicksettings-slider-box {
+    margin: 2px 0;
+    padding: 2px 4px;
+}
+
+.quicksettings-slider-box scale,
+.quicksettings-slider-box .smooth-slider {
+    margin: 0 8px;
+}
+
+/* Audio Output Sink Selector (Adaptive 2-Slot Pill) */
+quicksettings .sink-pill.linked,
+.sink-pill.linked {
+    background-color: alpha(@theme_fg_color, 0.08);
+    border-radius: 99px;
+    padding: 1px;
+    border: 1px solid alpha(@theme_fg_color, 0.12);
+    margin-left: 2px;
+    transition: background-color 150ms ease-in-out, border-color 150ms ease-in-out;
+}
+
+quicksettings .sink-pill.linked:hover,
+.sink-pill.linked:hover {
+    background-color: alpha(@theme_fg_color, 0.14);
+    border-color: alpha(@theme_fg_color, 0.20);
+}
+
+quicksettings .sink-pill.linked button.sink-btn,
+.sink-pill.linked button.sink-btn {
+    border: none;
+    box-shadow: none;
+    background: transparent;
+    background-image: none;
+    border-radius: 99px;
+    min-height: 20px;
+    min-width: 26px;
+    padding: 2px 6px;
+    color: alpha(@theme_fg_color, 0.55);
+    transition: color 150ms ease-in-out;
+}
+
+quicksettings .sink-pill.linked button.sink-btn:hover,
+.sink-pill.linked button.sink-btn:hover {
+    background: transparent;
+    background-image: none;
+    color: @theme_fg_color;
+}
+
+quicksettings .sink-pill.linked button.sink-btn:not(.active):active,
+.sink-pill.linked button.sink-btn:not(.active):active {
+    background-color: alpha(@theme_fg_color, 0.10);
+    background-image: none;
+}
+
+quicksettings .sink-pill.linked button.sink-btn.active,
+.sink-pill.linked button.sink-btn.active {
+    background-color: @accent_color;
+    background-image: none;
+    color: @theme_selected_fg_color;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+quicksettings .sink-pill.linked button.sink-btn.active:hover,
+.sink-pill.linked button.sink-btn.active:hover {
+    background-color: alpha(@accent_color, 0.90);
+    background-image: none;
+    color: @theme_selected_fg_color;
+}
+
+quicksettings .sink-pill.linked button.sink-btn image,
+.sink-pill.linked button.sink-btn image {
+    color: inherit;
+}
+
+quicksettings .sink-pill.linked button.sink-btn.active image,
+.sink-pill.linked button.sink-btn.active image {
+    color: @theme_selected_fg_color;
+}
+
+/* Connectivity Cards (Wi-Fi & Bluetooth) */
+.wide-toggle-row {
+    padding: 0.2rem 2px;
+    margin: 2px 0;
+}
+
+.pantheon-card {
+    background-color: alpha(@theme_fg_color, 0.05);
+    border: 1px solid alpha(@theme_fg_color, 0.12);
+    border-radius: 8px;
+    padding: 4px 4px 4px 5px;
+    transition: background-color 150ms ease-in-out, border-color 150ms ease-in-out;
+}
+
+.pantheon-card:hover {
+    background-color: alpha(@theme_fg_color, 0.08);
+    border-color: alpha(@theme_fg_color, 0.18);
+}
+
+.pantheon-card .image-button.toggle {
+    min-height: 2.2rem;
+    min-width: 2.2rem;
+}
+
+.pantheon-card button.card-action {
+    border: none;
+    box-shadow: none;
+    background: transparent;
+    padding: 2px 2px;
+    border-radius: 6px;
+    color: inherit;
+    transition: background-color 150ms ease-in-out;
+}
+
+.pantheon-card button.card-action:hover {
+    background-color: alpha(@theme_fg_color, 0.05);
+}
+
+.pantheon-card .card-title,
+.card-title {
+    font-weight: 700;
+    font-size: 0.88em;
+}
+
+.pantheon-card .card-sub,
+.card-sub {
+    font-size: 0.78em;
+    opacity: 0.65;
+}
+
+.pantheon-card .chevron-icon {
+    opacity: 0.45;
+    transition: opacity 150ms ease-in-out;
+}
+
+.pantheon-card button.card-action:hover .chevron-icon {
+    opacity: 0.9;
+}
+
+/* User Header Battery button & label */
+quicksettings .battery-button {
+    border: none;
+    box-shadow: none;
+    background: transparent;
+    padding: 3px 8px;
+    border-radius: 12px;
+    color: inherit;
+    transition: background-color 150ms ease-in-out;
+}
+
+quicksettings .battery-button:hover {
+    background-color: alpha(@theme_fg_color, 0.08);
+}
+
+quicksettings .battery-label {
+    font-size: 0.9em;
+    font-weight: 600;
+}
+
+quicksettings .footer-bar {
+    padding: 4px 6px 0 6px;
+    margin: 0;
+}
+
+quicksettings switch.accent-switch:checked,
+quicksettings switch.accent-switch:checked:hover,
+quicksettings switch.accent-switch:checked:backdrop,
+popover switch.accent-switch:checked,
+popover switch.accent-switch:checked:hover {
+    background-color: @accent_color;
+    background-image: none;
+    box-shadow: none;
+    border-color: @accent_color;
+}
+
+quicksettings scrolledwindow undershoot.top,
+quicksettings scrolledwindow undershoot.bottom,
+popover scrolledwindow undershoot.top,
+popover scrolledwindow undershoot.bottom {
+    background: none;
+}
+
+quicksettings button.footer-action,
+popover button.footer-action {
+    border-radius: 8px;
+    padding: 6px 10px;
+    background-image: none;
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+quicksettings button.footer-action:hover,
+popover button.footer-action:hover {
+    background-color: alpha(@theme_fg_color, 0.06);
+}
+
+quicksettings button.footer-action:active,
+popover button.footer-action:active {
+    background-color: alpha(@theme_fg_color, 0.11);
+}
+
+quicksettings button.flat.circular,
+popover button.flat.circular {
+    border-radius: 9999px;
+    min-width: 28px;
+    min-height: 28px;
+    padding: 4px;
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+}
+
+quicksettings button.flat.circular:hover,
+popover button.flat.circular:hover {
+    background-color: alpha(@theme_fg_color, 0.08);
+}
+
+quicksettings button.flat.circular:active,
+popover button.flat.circular:active {
+    background-color: alpha(@theme_fg_color, 0.14);
 }

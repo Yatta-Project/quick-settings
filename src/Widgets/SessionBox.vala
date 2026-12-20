@@ -13,23 +13,25 @@ public class QuickSettings.SessionBox : Gtk.Box {
     }
 
     construct {
+        has_tooltip = false;
+
         var settings_button = new Gtk.Button.from_icon_name ("preferences-system-symbolic") {
-            tooltip_text = _("System Settings…")
+            has_tooltip = false
         };
         settings_button.get_style_context ().add_class ("circular");
 
         var suspend_button = new Gtk.Button.from_icon_name ("system-suspend-symbolic") {
-            tooltip_text = _("Suspend")
+            has_tooltip = false
         };
         suspend_button.get_style_context ().add_class ("circular");
 
         var lock_button = new Gtk.Button.from_icon_name ("system-lock-screen-symbolic") {
-            tooltip_text = _("Lock")
+            has_tooltip = false
         };
         lock_button.get_style_context ().add_class ("circular");
 
         var shutdown_button = new Gtk.Button.from_icon_name ("system-shutdown-symbolic") {
-            tooltip_text = _("Shut Down…")
+            has_tooltip = false
         };
         shutdown_button.get_style_context ().add_class ("circular");
 
@@ -77,17 +79,6 @@ public class QuickSettings.SessionBox : Gtk.Box {
             }
         });
 
-        var keybinding_settings = new Settings ("org.gnome.settings-daemon.plugins.media-keys");
-
-        lock_button.tooltip_markup = Granite.markup_accel_tooltip (
-            keybinding_settings.get_strv ("screensaver"), _("Lock")
-        );
-
-        keybinding_settings.changed["screensaver"].connect (() => {
-            lock_button.tooltip_markup = Granite.markup_accel_tooltip (
-                keybinding_settings.get_strv ("screensaver"), _("Lock")
-            );
-        });
 
         settings_button.clicked.connect (() => {
             popover.popdown ();

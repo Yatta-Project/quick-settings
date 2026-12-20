@@ -1,22 +1,33 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2023 elementary, Inc. (https://elementary.io)
+ * PopoverWidget for Wingpanel Control Center (Pantheon Style)
  */
 
 public class QuickSettings.PopoverWidget : Gtk.Box {
     public Wingpanel.IndicatorManager.ServerType server_type { get; construct; }
 
-    private const string FDO_ACCOUNTS_NAME = "org.freedesktop.Accounts";
-    private const string FDO_ACCOUNTS_PATH = "/org/freedesktop/Accounts";
+    public signal void volume_changed (double volume, bool is_muted);
 
-    private Gtk.Popover? popover;
-    private Gtk.Stack stack;
+    private Gtk.Stack content_stack;
     private Gtk.Box main_box;
-    private UserList accounts_view;
-    private Gtk.Button current_user_button;
+    private WifiPageView wifi_page;
+    private BluetoothPageView bt_page;
+
+    private VolumeSlider volume_slider;
+    private BrightnessSlider brightness_slider;
+
+    private WifiToggle wifi_toggle;
+    private BluetoothToggle bt_toggle;
+    private DarkModeToggle darkmode_toggle;
+    private NightLightToggle nightlight_toggle;
+    private RotationToggle rotation_toggle;
+    private PreventSleepToggle sleep_toggle;
+    private PowerProfileToggle power_toggle;
+    private ScreenKeyboardToggle keyboard_toggle;
+    private BatteryWidget battery_widget;
 
     public PopoverWidget (Wingpanel.IndicatorManager.ServerType server_type) {
-        Object (server_type: server_type);
+        Object (server_type: server_type, orientation: Gtk.Orientation.VERTICAL, spacing: 0);
     }
 
     class construct {
@@ -24,188 +35,254 @@ public class QuickSettings.PopoverWidget : Gtk.Box {
     }
 
     construct {
-        var screen_reader = new SettingsToggle (
-            _("Screen Reader")
-        ) {
-            icon_name = "orca-symbolic",
-            settings_uri = "settings://sound"
+        get_style_context ().add_class ("quicksettings-box");
+
+        map.connect (() => {
+            reset_stack ();
+        });
+
+        content_stack = new Gtk.Stack () {
+            vhomogeneous = false,
+            hhomogeneous = true,
+            transition_type = Gtk.StackTransitionType.SLIDE_LEFT_RIGHT,
+            transition_duration = 200,
+            interpolate_size = true
         };
 
-        var onscreen_keyboard = new SettingsToggle (
-            _("Onscreen Keyboard")
-        ) {
-            icon_name = "input-keyboard-symbolic",
-            settings_uri = "settings://input/keyboard/behavior"
+        // Main Control Center Box
+        main_box = new Gtk.Box (Gtk.Orientation.VERTICAL, 4) {
+            margin = 6
         };
 
-        var prevent_sleep_toggle = new PreventSleepToggle ();
+        // 1. Sliders Section (elementary style scalebox)
+        var sliders_box = new Gtk.Box (Gtk.Orientation.VERTICAL, 4);
+        sliders_box.get_style_context ().add_class ("scalebox");
 
+        volume_slider = new VolumeSlider ();
+        volume_slider.volume_changed.connect ((v, m) => {
+            volume_changed (v, m);
+        });
+        brightness_slider = new BrightnessSlider ();
+
+        sliders_box.add (volume_slider);
+        sliders_box.add (brightness_slider);
+        main_box.add (sliders_box);
+
+        main_box.add (new Gtk.Separator (Gtk.Orientation.HORIZONTAL));
+
+        // 2. Wide Connectivity Cards (Wi-Fi & Bluetooth)
+        var wide_box = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 8) {
+            homogeneous = true,
+            no_show_all = true
+        };
+        wide_box.get_style_context ().add_class ("wide-toggle-row");
+
+        wifi_toggle = new WifiToggle ();
+        bt_toggle = new BluetoothToggle ();
+
+        wide_box.add (wifi_toggle);
+        wide_box.add (bt_toggle);
+        main_box.add (wide_box);
+
+        var connectivity_sep = new Gtk.Separator (Gtk.Orientation.HORIZONTAL) {
+            no_show_all = true
+        };
+        main_box.add (connectivity_sep);
+
+        GLib.SourceFunc sync_conn_layout = () => {
+            bool has_w = wifi_toggle.hardware_available;
+            bool has_b = bt_toggle.hardware_available;
+            if (!has_w && !has_b) {
+                wide_box.visible = false;
+                connectivity_sep.visible = false;
+            } else if (has_w && has_b) {
+                wide_box.visible = true;
+                connectivity_sep.visible = true;
+                wide_box.homogeneous = true;
+                wifi_toggle.halign = Gtk.Align.FILL;
+                bt_toggle.halign = Gtk.Align.FILL;
+                wifi_toggle.width_request = -1;
+                bt_toggle.width_request = -1;
+            } else {
+                wide_box.visible = true;
+                connectivity_sep.visible = true;
+                wide_box.homogeneous = false;
+                if (has_w) {
+                    wifi_toggle.halign = Gtk.Align.CENTER;
+                    wifi_toggle.width_request = 175;
+                } else {
+                    bt_toggle.halign = Gtk.Align.CENTER;
+                    bt_toggle.width_request = 175;
+                }
+            }
+            return false;
+        };
+        wifi_toggle.notify["hardware-available"].connect (() => { sync_conn_layout (); });
+        bt_toggle.notify["hardware-available"].connect (() => { sync_conn_layout (); });
+        sync_conn_layout ();
+
+        // 3. Pantheon FlowBox Toggles (3 per row)
         var toggle_box = new Gtk.FlowBox () {
-            column_spacing = 6,
+            column_spacing = 8,
             homogeneous = true,
             max_children_per_line = 3,
             row_spacing = 12,
             selection_mode = NONE
         };
         toggle_box.get_style_context ().add_class ("togglebox");
-        toggle_box.add (prevent_sleep_toggle);
 
-        var text_scale = new TextScale ();
+        darkmode_toggle = new DarkModeToggle ();
+        nightlight_toggle = new NightLightToggle ();
+        rotation_toggle = new RotationToggle ();
+        sleep_toggle = new PreventSleepToggle ();
+        power_toggle = new PowerProfileToggle ();
+        keyboard_toggle = new ScreenKeyboardToggle ();
 
-        var scale_box = new Gtk.Box (VERTICAL, 0);
+        toggle_box.add (darkmode_toggle);
+        toggle_box.add (nightlight_toggle);
+        toggle_box.add (rotation_toggle);
+        toggle_box.add (sleep_toggle);
+        toggle_box.add (power_toggle);
+        toggle_box.add (keyboard_toggle);
 
-        var current_user = new AvatarButton ();
-
-        current_user_button = new Gtk.Button () {
-            child = current_user
-        };
-        current_user_button.get_style_context ().add_class ("circular");
-        current_user_button.get_style_context ().add_class ("flat");
-        current_user_button.get_style_context ().add_class ("no-padding");
-
-        var session_box = new SessionBox (server_type) {
-            halign = END,
-            hexpand = true,
-            margin_start = 6
-        };
-
-        var bottom_box = new Gtk.Box (HORIZONTAL, 0);
-        bottom_box.add (current_user_button);
-        bottom_box.add (session_box);
-        bottom_box.get_style_context ().add_class ("togglebox");
-
-        main_box = new Gtk.Box (VERTICAL, 0);
         main_box.add (toggle_box);
-        main_box.add (scale_box);
-        main_box.add (new Gtk.Separator (HORIZONTAL));
-        main_box.add (bottom_box);
 
-        accounts_view = new UserList ();
+        main_box.add (new Gtk.Separator (Gtk.Orientation.HORIZONTAL));
 
-        stack = new Gtk.Stack () {
-            vhomogeneous = false,
-            hhomogeneous = true,
-            transition_type = SLIDE_LEFT_RIGHT
+        // 4. Bottom Bar
+        var bottom_box = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 6);
+        bottom_box.get_style_context ().add_class ("footer-bar");
+
+        battery_widget = new BatteryWidget () {
+            halign = Gtk.Align.START,
+            valign = Gtk.Align.CENTER
         };
 
-        stack.add (main_box);
-        stack.add (accounts_view);
-
-        add (stack);
-
-        if (server_type == GREETER) {
-            bottom_box.remove (current_user_button);
-        }
-
-        if (server_type != GREETER) {
-            var darkmode_button = new DarkModeToggle ();
-            toggle_box.add (darkmode_button);
-            show_all ();
-        }
-
-        setup_sensor_proxy.begin ((obj, res) => {
-            var sensor_proxy = setup_sensor_proxy.end (res);
-            if (sensor_proxy.has_accelerometer) {
-                var rotation_toggle = new RotationToggle ();
-                toggle_box.add (rotation_toggle);
-                show_all ();
-            };
+        var settings_image = new Gtk.Image () {
+            pixel_size = 16
+        };
+        var settings_button = new Gtk.Button () {
+            child = settings_image,
+            halign = Gtk.Align.END,
+            valign = Gtk.Align.CENTER,
+            hexpand = true,
+            has_tooltip = false
+        };
+        settings_button.get_style_context ().add_class ("circular");
+        settings_button.get_style_context ().add_class ("flat");
+        settings_button.style_updated.connect (() => {
+            ThemeIcons.set_icon (settings_image, { "preferences-system-symbolic" }, 16, settings_button.get_style_context ());
         });
+        ThemeIcons.set_icon (settings_image, { "preferences-system-symbolic" }, 16, settings_button.get_style_context ());
 
-        realize.connect (() => {
-            popover = (Gtk.Popover) get_ancestor (typeof (Gtk.Popover));
-        });
-
-        var applications_settings = new Settings ("org.gnome.desktop.a11y.applications");
-        applications_settings.bind ("screen-reader-enabled", screen_reader, "active", DEFAULT);
-
-        var glib_settings = new Settings ("io.elementary.desktop.quick-settings");
-
-        if (server_type == GREETER || glib_settings.get_boolean ("show-a11y")) {
-            toggle_box.add (screen_reader);
-            toggle_box.add (onscreen_keyboard);
-
-            scale_box.add (text_scale);
-        }
-
-        glib_settings.changed["show-a11y"].connect (() => {
-            if (glib_settings.get_boolean ("show-a11y") && screen_reader.parent == null) {
-                toggle_box.add (screen_reader);
-                toggle_box.add (onscreen_keyboard);
-
-                scale_box.add (text_scale);
-            } else {
-                toggle_box.remove (screen_reader);
-                toggle_box.remove (onscreen_keyboard);
-
-                scale_box.remove (text_scale);
+        settings_button.clicked.connect (() => {
+            ((Gtk.Popover?) get_ancestor (typeof (Gtk.Popover)))?.popdown ();
+            try {
+                AppInfo.launch_default_for_uri ("settings://", null);
+            } catch (Error e) {
+                warning ("Failed to open system settings: %s", e.message);
             }
         });
 
-        current_user_button.clicked.connect (() => {
-            stack.visible_child = accounts_view;
+        bottom_box.add (battery_widget);
+        bottom_box.add (settings_button);
+        main_box.add (bottom_box);
+
+        content_stack.add_named (main_box, "main");
+
+        // Subpages
+        wifi_page = new WifiPageView ();
+        wifi_page.show_all ();
+        wifi_page.back_clicked.connect (() => {
+            content_stack.visible_child_name = "main";
+        });
+        content_stack.add_named (wifi_page, "wifi");
+
+        bt_page = new BluetoothPageView ();
+        bt_page.show_all ();
+        bt_page.back_clicked.connect (() => {
+            content_stack.visible_child_name = "main";
+            volume_slider.refresh ();
+        });
+        content_stack.add_named (bt_page, "bluetooth");
+
+        // Hook up detail signals from wide cards
+        wifi_toggle.open_details.connect (() => {
+            open_subpage ("wifi");
         });
 
-        if (!(Gdk.Display.get_default () is Gdk.Wayland.Display)) {
-            applications_settings.bind ("screen-keyboard-enabled", onscreen_keyboard, "active", DEFAULT);
-        } else {
-            onscreen_keyboard.notify["active"].connect (() => {
-                if (!onscreen_keyboard.active) {
-                    return;
-                }
+        bt_toggle.open_details.connect (() => {
+            open_subpage ("bluetooth");
+        });
 
-                onscreen_keyboard.active = false;
+        add (content_stack);
+        has_tooltip = false;
+        disable_tooltips_recursive (this);
+        show.connect (() => {
+            disable_tooltips_recursive (this);
+        });
+    }
 
-                var message_dialog = new Granite.MessageDialog (
-                    _("On Screen keyboard is unavailable in the Secure session"),
-                    _("Log out and select “Classic session” to use the On Screen Keyboard."),
-                    new ThemedIcon ("onboard")
-                ) {
-                    badge_icon = new ThemedIcon ("system-log-out"),
-                    transient_for = (Gtk.Window) get_toplevel ()
-                };
-                message_dialog.response.connect (message_dialog.destroy);
-                message_dialog.present ();
+    private void disable_tooltips_recursive (Gtk.Widget w) {
+        w.has_tooltip = false;
+        w.tooltip_text = null;
+        w.tooltip_markup = null;
+        var container = w as Gtk.Container;
+        if (container != null) {
+            container.forall ((child) => {
+                disable_tooltips_recursive (child);
             });
         }
     }
 
-    private async SensorProxy? setup_sensor_proxy () {
-        try {
-            return yield Bus.get_proxy (BusType.SYSTEM, "net.hadess.SensorProxy", "/net/hadess/SensorProxy");
-        } catch (Error e) {
-            info ("Unable to connect to SensorProxy bus, probably means no accelerometer supported: %s", e.message);
-            return null;
+    public void open_subpage (string page_name) {
+        if (page_name == "wifi") {
+            wifi_page.reset ();
+            wifi_page.refresh ();
+            wifi_page.show_all ();
+            content_stack.visible_child_name = "wifi";
+        } else if (page_name == "wifi-hidden") {
+            wifi_page.show_hidden_network ();
+            wifi_page.show_all ();
+            content_stack.visible_child_name = "wifi";
+        } else if (page_name == "bluetooth") {
+            bt_page.refresh ();
+            bt_page.show_all ();
+            content_stack.visible_child_name = "bluetooth";
+        } else {
+            content_stack.visible_child_name = "main";
+        }
+    }
+
+    public void refresh_all () {
+        volume_slider.refresh ();
+        brightness_slider.refresh ();
+        wifi_toggle.refresh ();
+        bt_toggle.refresh ();
+        power_toggle.refresh ();
+        battery_widget.update_battery ();
+
+        if (content_stack != null) {
+            if (content_stack.visible_child_name == "wifi") {
+                wifi_page.refresh ();
+            } else if (content_stack.visible_child_name == "bluetooth") {
+                bt_page.refresh ();
+            }
+        }
+    }
+
+    public void set_popover_open (bool open) {
+        if (volume_slider != null) {
+            volume_slider.popover_open = open;
         }
     }
 
     public void reset_stack () {
-        stack.visible_child = main_box;
-    }
-
-    public async void update_user_tooltip () {
-        if (server_type != SESSION || is_running_in_demo_mode ()) {
-            current_user_button.tooltip_text = _("Not logged in");
-            return;
+        if (wifi_page != null) {
+            wifi_page.reset ();
         }
-
-        current_user_button.tooltip_markup = yield UserManager.get_loggedin_tooltip_markup ();
-    }
-
-    private bool is_running_in_demo_mode () {
-        var proc_cmdline = File.new_for_path ("/proc/cmdline");
-        try {
-            var @is = proc_cmdline.read ();
-            var dis = new DataInputStream (@is);
-
-            var line = dis.read_line ();
-            if ("boot=casper" in line || "boot=live" in line || "rd.live.image" in line) {
-                return true;
-            }
-        } catch (Error e) {
-            critical ("Couldn't detect if running in Demo Mode: %s", e.message);
+        if (content_stack != null) {
+            content_stack.set_visible_child_full ("main", Gtk.StackTransitionType.NONE);
         }
-
-        return false;
     }
 }

@@ -4,7 +4,20 @@
  */
 
 public class QuickSettings.SettingsToggle : Gtk.FlowBoxChild {
-    public bool active { get; set; }
+    public signal void toggled ();
+
+    public bool active {
+        get {
+            return button.active;
+        }
+        set {
+            if (button.active != value) {
+                button.active = value;
+                notify_property ("active");
+            }
+        }
+    }
+
     public string icon_name { get; set; }
     public string label { get; construct; }
     public string settings_uri { get; set; default = "settings://"; }
@@ -16,8 +29,11 @@ public class QuickSettings.SettingsToggle : Gtk.FlowBoxChild {
         }
     }
 
-    private Gtk.ToggleButton button;
+    protected Gtk.ToggleButton button;
+    private Gtk.Image image;
+    private string[]? icon_candidates = null;
     private Gtk.GestureMultiPress middle_click_gesture;
+    private Gtk.GestureMultiPress right_click_gesture;
 
     public SettingsToggle (string label) {
         Object (
@@ -26,12 +42,16 @@ public class QuickSettings.SettingsToggle : Gtk.FlowBoxChild {
     }
 
     construct {
-        var image = new Gtk.Image ();
+        image = new Gtk.Image () {
+            pixel_size = 18
+        };
 
         button = new Gtk.ToggleButton () {
             halign = CENTER,
             image = image
         };
+        button.get_style_context ().add_class ("image-button");
+        button.get_style_context ().add_class ("toggle");
 
         var label_widget = new Gtk.Label (label) {
             ellipsize = MIDDLE,
@@ -48,23 +68,58 @@ public class QuickSettings.SettingsToggle : Gtk.FlowBoxChild {
 
         can_focus = false;
         child = box;
+        has_tooltip = false;
+        button.has_tooltip = false;
 
-        button.bind_property ("active", this, "active", SYNC_CREATE | BIDIRECTIONAL);
+        button.style_updated.connect (update_icon);
+        notify["icon-name"].connect (() => {
+            icon_candidates = null;
+            update_icon ();
+        });
+        update_icon ();
 
-        bind_property ("icon-name", image, "icon-name");
+        button.toggled.connect (() => {
+            notify_property ("active");
+            toggled ();
+        });
 
         middle_click_gesture = new Gtk.GestureMultiPress (button) {
             button = Gdk.BUTTON_MIDDLE
         };
-        middle_click_gesture.pressed.connect (() => {
-            try {
-                AppInfo.launch_default_for_uri (settings_uri, null);
+        middle_click_gesture.pressed.connect (open_settings);
 
-                var popover = (Gtk.Popover) get_ancestor (typeof (Gtk.Popover));
+        right_click_gesture = new Gtk.GestureMultiPress (button) {
+            button = Gdk.BUTTON_SECONDARY
+        };
+        right_click_gesture.pressed.connect (open_settings);
+    }
+
+    protected void set_icon_names (string[] names) {
+        icon_candidates = names;
+        update_icon ();
+    }
+
+    private void update_icon () {
+        if (image == null || button == null) {
+            return;
+        }
+        if (icon_candidates != null && icon_candidates.length > 0) {
+            ThemeIcons.set_icon (image, icon_candidates, 16, button.get_style_context ());
+        } else if (icon_name != null && icon_name != "") {
+            ThemeIcons.set_icon (image, { icon_name }, 16, button.get_style_context ());
+        }
+    }
+
+    private void open_settings () {
+        try {
+            AppInfo.launch_default_for_uri (settings_uri, null);
+
+            var popover = (Gtk.Popover?) get_ancestor (typeof (Gtk.Popover));
+            if (popover != null) {
                 popover.popdown ();
-            } catch (Error e) {
-                critical ("Failed to open system settings: %s", e.message);
             }
-        });
+        } catch (Error e) {
+            critical ("Failed to open system settings: %s", e.message);
+        }
     }
 }

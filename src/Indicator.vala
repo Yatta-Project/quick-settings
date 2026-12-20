@@ -29,6 +29,8 @@ public class QuickSettings.Indicator : Wingpanel.Indicator {
         EndSessionDialogServer.get_default ().show_dialog.connect (
             (type) => show_dialog ((EndSessionDialogType) type)
         );
+
+        ControlCenterServer.init ();
     }
 
     private void show_dialog (EndSessionDialogType type) {
@@ -51,7 +53,28 @@ public class QuickSettings.Indicator : Wingpanel.Indicator {
         });
 
         current_dialog.cancelled.connect (() => server.canceled ());
-        current_dialog.logout.connect (() => server.confirmed_logout ());
+        current_dialog.logout.connect (() => {
+            server.confirmed_logout ();
+            try {
+                var conn = Bus.get_sync (BusType.SESSION);
+                conn.call_sync (
+                    "org.gnome.SessionManager",
+                    "/org/gnome/SessionManager",
+                    "org.gnome.SessionManager",
+                    "Logout",
+                    new Variant ("(u)", 1),
+                    null,
+                    DBusCallFlags.NONE,
+                    -1
+                );
+            } catch (Error e) {
+                try {
+                    GLib.Process.spawn_command_line_async ("loginctl terminate-user " + GLib.Environment.get_user_name ());
+                } catch (Error err) {
+                    warning ("Unable to logout: %s", err.message);
+                }
+            }
+        });
         current_dialog.shutdown.connect (() => {
             try {
                 // See https://www.freedesktop.org/software/systemd/man/latest/org.freedesktop.login1.html for flags values
@@ -75,17 +98,12 @@ public class QuickSettings.Indicator : Wingpanel.Indicator {
         current_dialog.present ();
     }
 
-    public override Gtk.Widget get_display_widget () {
-        var indicator_icon = new Gtk.Image () {
-            icon_name = "quick-settings-symbolic",
-            pixel_size = 24
-        };
+    private CapsuleWidget? capsule_widget = null;
+    private bool css_loaded = false;
 
-        return indicator_icon;
-    }
-
-    public override Gtk.Widget? get_widget () {
-        if (popover_widget == null) {
+    private void ensure_css () {
+        if (!css_loaded) {
+            css_loaded = true;
             var provider = new Gtk.CssProvider ();
             provider.load_from_resource ("io/elementary/quick-settings/Indicator.css");
 
@@ -94,27 +112,51 @@ public class QuickSettings.Indicator : Wingpanel.Indicator {
                 provider,
                 Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
             );
+        }
+    }
+
+    public override Gtk.Widget get_display_widget () {
+        if (capsule_widget == null) {
+            ensure_css ();
+            capsule_widget = new CapsuleWidget ();
+            ControlCenterServer.get_default ().set_capsule_widget (capsule_widget);
+        }
+
+        return capsule_widget;
+    }
+
+    public override Gtk.Widget? get_widget () {
+        if (popover_widget == null) {
+            ensure_css ();
 
             popover_widget = new PopoverWidget (server_type);
+            ControlCenterServer.get_default ().set_popover_widget (popover_widget);
+            popover_widget.volume_changed.connect ((v, m) => {
+                if (capsule_widget != null) {
+                    capsule_widget.set_sound_state ((int) Math.round (v * 100.0), m);
+                }
+            });
         }
 
         return popover_widget;
     }
 
     public override void opened () {
-        if (popover_widget == null) {
-            return;
+        if (popover_widget != null) {
+            popover_widget.set_popover_open (true);
+            popover_widget.reset_stack ();
+            popover_widget.refresh_all ();
         }
-
-        popover_widget.update_user_tooltip.begin ();
+        if (capsule_widget != null) {
+            capsule_widget.update_sound ();
+        }
     }
 
     public override void closed () {
-        if (popover_widget == null) {
-            return;
+        if (popover_widget != null) {
+            popover_widget.set_popover_open (false);
+            popover_widget.reset_stack ();
         }
-
-        popover_widget.reset_stack ();
     }
 }
 
