@@ -14,16 +14,34 @@ public class QuickSettings.BluetoothPageView : Gtk.Box {
     private Gtk.Box empty_box;
     private Gtk.Separator bottom_sep;
     private bool updating_switch = false;
+    private uint refresh_debounce_id = 0;
+    private bool loading_devices = false;
     private double scroll_target_v = 0.0;
     private uint scroll_tick_id = 0;
     private bool scroll_animating = false;
 
+    private class DeviceInfo {
+        public string object_path;
+        public string mac;
+        public string name;
+        public bool connected;
+
+        public DeviceInfo (string object_path, string mac, string name, bool connected) {
+            this.object_path = object_path;
+            this.mac = mac;
+            this.name = name;
+            this.connected = connected;
+        }
+    }
+
     private class DeviceRow : Gtk.ListBoxRow {
+        public string object_path;
         public string mac;
         public string dev_name;
         public bool is_connected;
 
-        public DeviceRow (string mac, string name, bool is_connected) {
+        public DeviceRow (string object_path, string mac, string name, bool is_connected) {
+            this.object_path = object_path;
             this.mac = mac;
             this.dev_name = name;
             this.is_connected = is_connected;
@@ -202,16 +220,33 @@ public class QuickSettings.BluetoothPageView : Gtk.Box {
         device_list.row_activated.connect ((row) => {
             var dev_row = row as DeviceRow;
             if (dev_row != null) {
-                try {
-                    if (dev_row.is_connected) {
-                        GLib.Process.spawn_command_line_async ("bluetoothctl disconnect " + dev_row.mac);
-                    } else {
-                        GLib.Process.spawn_command_line_async ("bluetoothctl connect " + dev_row.mac);
+                string obj_path = dev_row.object_path;
+                string method = dev_row.is_connected ? "Disconnect" : "Connect";
+                Bus.get.begin (BusType.SYSTEM, null, (obj, res) => {
+                    try {
+                        var con = Bus.get.end (res);
+                        con.call.begin (
+                            "org.bluez",
+                            obj_path,
+                            "org.bluez.Device1",
+                            method,
+                            null,
+                            null,
+                            DBusCallFlags.NONE,
+                            30000,
+                            null,
+                            (cobj, cres) => {
+                                try {
+                                    con.call.end (cres);
+                                } catch (Error e) {
+                                    warning ("BluetoothPageView: %s %s failed: %s", method, obj_path, e.message);
+                                }
+                                schedule_refresh (300);
+                            }
+                        );
+                    } catch (Error e) {
+                        warning ("BluetoothPageView: Failed to get system bus: %s", e.message);
                     }
-                } catch (Error e) {}
-                Timeout.add (800, () => {
-                    refresh ();
-                    return false;
                 });
             }
         });
@@ -305,11 +340,15 @@ public class QuickSettings.BluetoothPageView : Gtk.Box {
                 null,
                 null,
                 DBusSignalFlags.NONE,
-                () => { refresh (); }
+                () => { schedule_refresh (300); }
             );
         } catch (Error e) {
             warning ("BluetoothPageView: %s", e.message);
         }
+
+        this.map.connect (() => {
+            refresh ();
+        });
 
         toggle_switch.notify["active"].connect (() => {
             if (updating_switch || bt_proxy == null) {
@@ -317,13 +356,27 @@ public class QuickSettings.BluetoothPageView : Gtk.Box {
             }
             try {
                 bt_proxy.powered = toggle_switch.active;
-                Timeout.add (250, () => {
-                    refresh ();
-                    return false;
-                });
+                schedule_refresh (250);
             } catch (Error e) {
                 warning ("BluetoothPageView: Failed to set powered: %s", e.message);
             }
+        });
+    }
+
+    private void schedule_refresh (uint delay_ms = 300) {
+        if (!this.get_mapped ()) {
+            return;
+        }
+        if (refresh_debounce_id != 0) {
+            Source.remove (refresh_debounce_id);
+            refresh_debounce_id = 0;
+        }
+        refresh_debounce_id = Timeout.add (delay_ms, () => {
+            refresh_debounce_id = 0;
+            if (this.get_mapped ()) {
+                refresh ();
+            }
+            return Source.REMOVE;
         });
     }
 
@@ -401,76 +454,117 @@ public class QuickSettings.BluetoothPageView : Gtk.Box {
     }
 
     private void load_devices_async () {
-        new Thread<void*> ("load-devices", () => {
+        if (loading_devices) {
+            return;
+        }
+        loading_devices = true;
+
+        Bus.get.begin (BusType.SYSTEM, null, (obj, res) => {
             try {
-                string conn_out;
-                Process.spawn_command_line_sync ("bluetoothctl devices Connected", out conn_out);
-
-                string paired_out;
-                Process.spawn_command_line_sync ("bluetoothctl devices Paired", out paired_out);
-
-                Idle.add (() => {
-                    populate_devices (conn_out, paired_out);
-                    return Source.REMOVE;
-                });
+                var con = Bus.get.end (res);
+                con.call.begin (
+                    "org.bluez",
+                    "/",
+                    "org.freedesktop.DBus.ObjectManager",
+                    "GetManagedObjects",
+                    null,
+                    new VariantType ("(a{oa{sa{sv}}})"),
+                    DBusCallFlags.NONE,
+                    5000,
+                    null,
+                    (cobj, cres) => {
+                        loading_devices = false;
+                        try {
+                            var reply = con.call.end (cres);
+                            populate_devices_from_dbus (reply);
+                        } catch (Error e) {
+                            warning ("BluetoothPageView: GetManagedObjects failed: %s", e.message);
+                        }
+                    }
+                );
             } catch (Error e) {
-                warning ("BluetoothPageView: %s", e.message);
+                loading_devices = false;
+                warning ("BluetoothPageView: Failed to get system bus: %s", e.message);
             }
-            return null;
         });
     }
 
-    private void populate_devices (string conn_out, string paired_out) {
+    private void populate_devices_from_dbus (Variant reply) {
         foreach (var child in device_list.get_children ()) {
             device_list.remove (child);
+            child.destroy ();
         }
 
-        var connected_macs = new GLib.GenericSet<string> (GLib.str_hash, GLib.str_equal);
-        var conn_lines = conn_out.split ("\n");
-        foreach (var line in conn_lines) {
-            var raw = line.strip ();
-            if (raw == "" || !raw.has_prefix ("Device ")) continue;
-            var parts = raw.split (" ");
-            if (parts.length >= 2) {
-                connected_macs.add (parts[1]);
+        var paired_devices = new GLib.List<DeviceInfo> ();
+        var objects = reply.get_child_value (0);
+        VariantIter obj_iter = objects.iterator ();
+        unowned string obj_path;
+        Variant ifaces_var;
+
+        while (obj_iter.next ("{&o@a{sa{sv}}}", out obj_path, out ifaces_var)) {
+            var dev_props = ifaces_var.lookup_value ("org.bluez.Device1", new VariantType ("a{sv}"));
+            if (dev_props == null) {
+                continue;
             }
+
+            bool paired = false;
+            var paired_var = dev_props.lookup_value ("Paired", VariantType.BOOLEAN);
+            if (paired_var != null) {
+                paired = paired_var.get_boolean ();
+            }
+            if (!paired) {
+                continue;
+            }
+
+            bool connected = false;
+            var conn_var = dev_props.lookup_value ("Connected", VariantType.BOOLEAN);
+            if (conn_var != null) {
+                connected = conn_var.get_boolean ();
+            }
+
+            string mac = "";
+            var addr_var = dev_props.lookup_value ("Address", VariantType.STRING);
+            if (addr_var != null) {
+                mac = addr_var.get_string ();
+            }
+            if (mac == "") {
+                continue;
+            }
+
+            string name = "";
+            var alias_var = dev_props.lookup_value ("Alias", VariantType.STRING);
+            if (alias_var != null) {
+                name = alias_var.get_string ().strip ();
+            }
+            if (name == "") {
+                var name_var = dev_props.lookup_value ("Name", VariantType.STRING);
+                if (name_var != null) {
+                    name = name_var.get_string ().strip ();
+                }
+            }
+            if (name == "") {
+                name = mac;
+            }
+
+            paired_devices.append (new DeviceInfo (obj_path, mac, name, connected));
         }
 
-        var paired_lines = paired_out.split ("\n");
         var seen_names = new GLib.GenericSet<string> (GLib.str_hash, GLib.str_equal);
         var conn_rows = new GLib.List<DeviceRow> ();
         var avail_rows = new GLib.List<DeviceRow> ();
 
-        foreach (var line in paired_lines) {
-            var raw = line.strip ();
-            if (raw == "" || !raw.has_prefix ("Device ")) continue;
-            var parts = raw.split (" ");
-            if (parts.length < 3) continue;
-
-            string mac = parts[1];
-            int idx = raw.index_of (mac) + mac.length;
-            string name = raw.substring (idx).strip ();
-            if (name == "") continue;
-
-            if (connected_macs.contains (mac) && !seen_names.contains (name)) {
-                seen_names.add (name);
-                conn_rows.append (new DeviceRow (mac, name, true));
+        foreach (var dev in paired_devices) {
+            if (dev.connected && !seen_names.contains (dev.name)) {
+                seen_names.add (dev.name);
+                conn_rows.append (new DeviceRow (dev.object_path, dev.mac, dev.name, true));
             }
         }
 
-        foreach (var line in paired_lines) {
-            var raw = line.strip ();
-            if (raw == "" || !raw.has_prefix ("Device ")) continue;
-            var parts = raw.split (" ");
-            if (parts.length < 3) continue;
-
-            string mac = parts[1];
-            int idx = raw.index_of (mac) + mac.length;
-            string name = raw.substring (idx).strip ();
-            if (name == "" || seen_names.contains (name)) continue;
-
-            seen_names.add (name);
-            avail_rows.append (new DeviceRow (mac, name, false));
+        foreach (var dev in paired_devices) {
+            if (!dev.connected && !seen_names.contains (dev.name)) {
+                seen_names.add (dev.name);
+                avail_rows.append (new DeviceRow (dev.object_path, dev.mac, dev.name, false));
+            }
         }
 
         int count = 0;
